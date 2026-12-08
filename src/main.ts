@@ -3,6 +3,7 @@ import { ladeTemplates, ladeIds, idsVerweis, type DataTemplate } from './swissdd
 import type { Pruefbericht, AnforderungErgebnis, Ergebnisart } from './pruefung';
 import type { AnWorker, VomWorker } from './pruefung.worker';
 import { alsCsv, alsJson, herunterladen } from './export';
+import { ModellViewer, FARBEN } from './viewer';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -181,6 +182,7 @@ knopf.addEventListener('click', async () => {
         zustand.bericht = m.bericht;
         zustand.filter = 'alle';
         zeigeBericht();
+        void zeigeImViewer();
       } else zeigeFehler(m.meldung);
     }
   };
@@ -202,8 +204,9 @@ function zeigeFortschritt(phase: string, prozent?: number) {
 }
 
 function zeigeFehler(meldung: string) {
-  const el = $('ergebnis');
-  el.hidden = false;
+  $('ergebnis').hidden = false;
+  $('viewer-spalte').hidden = true;
+  const el = $('bericht');
   el.innerHTML = `<div class="hinweis fehler"><strong>Die Prüfung ist fehlgeschlagen.</strong> ${esc(meldung)}</div>`;
 }
 
@@ -219,8 +222,8 @@ const ARTEN: { art: Ergebnisart; titel: string; erklaerung: string }[] = [
 
 function zeigeBericht() {
   const b = zustand.bericht!;
-  const el = $('ergebnis');
-  el.hidden = false;
+  $('ergebnis').hidden = false;
+  const el = $('bericht');
   const z = b.zahlen;
   const quote = z.elementeGeprueft ? Math.round((z.elementeErfuellt / z.elementeGeprueft) * 100) : 0;
   const kacheln = ARTEN.filter((a) => a.art !== 'verboten' || z.verboten > 0)
@@ -265,6 +268,19 @@ function zeigeBericht() {
       zeigeBericht();
     }),
   );
+  el.querySelectorAll<HTMLButtonElement>('[data-isoliere]').forEach((k) =>
+    k.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const a = b.anforderungen.find((x) => x.name === k.dataset.isoliere);
+      if (a && viewer) void viewer.isoliere(a.elemente.map((e) => e.expressId)).catch(viewerFehler);
+    }),
+  );
+  el.querySelectorAll<HTMLTableRowElement>('tr[data-guid]').forEach((z) =>
+    z.addEventListener('click', () => {
+      markiereZeilen(z.dataset.guid);
+      if (viewer && z.dataset.guid) void viewer.zeige(z.dataset.guid).catch(viewerFehler);
+    }),
+  );
   el.querySelectorAll<HTMLButtonElement>('[data-export]').forEach((k) =>
     k.addEventListener('click', () => {
       const basis = `ids-pruefung_${b.modell.name.replace(/\.ifc$/i, '')}`;
@@ -276,6 +292,66 @@ function zeigeBericht() {
       }
     }),
   );
+}
+
+/* ---------- Viewer ---------- */
+
+let viewer: ModellViewer | undefined;
+
+async function zeigeImViewer() {
+  const b = zustand.bericht;
+  if (!b || !zustand.ifc) return;
+  $('viewer-spalte').hidden = false;
+  const status = $('viewer-status');
+  status.textContent = 'Modell wird im Viewer geladen …';
+  if (!viewer) {
+    viewer = new ModellViewer($('viewer'));
+    viewer.onAuswahl = (guid) => markiereZeilen(guid, true);
+  }
+  // Je Element das schlechteste Ergebnis über alle Anforderungen: ein Mangel
+  // irgendwo macht es rot, sonst ist es grün.
+  // Räume und Zonen halb durchsichtig, sonst verdecken sie die Bauteile.
+  const ergebnis = new Map<number, { guid: string; ok: boolean; raum: boolean }>();
+  for (const a of b.anforderungen)
+    for (const e of a.elemente) {
+      const vorher = ergebnis.get(e.expressId);
+      const raum = /^IFC(SPACE|SPATIALZONE|ZONE)$/i.test(e.typ);
+      ergebnis.set(e.expressId, { guid: e.globalId, ok: (vorher?.ok ?? true) && e.erfuellt, raum });
+    }
+  const probe = [...ergebnis].find(([, v]) => v.guid);
+  try {
+    await viewer.lade(await zustand.ifc.arrayBuffer(), probe && { expressId: probe[0], globalId: probe[1].guid });
+    await viewer.faerbe([...ergebnis].map(([expressId, v]) => ({ expressId, farbe: mitAlpha(v.ok ? FARBEN.ok : FARBEN.fehler, v.raum ? 0.45 : 1) })));
+    const rot = [...ergebnis.values()].filter((v) => !v.ok).length;
+    status.textContent = `${rot} Element${rot === 1 ? '' : 'e'} mit Mangel, ${ergebnis.size - rot} erfüllt. Klick auf eine Zeile zeigt das Element.`;
+  } catch (e) {
+    viewerFehler(e);
+  }
+}
+
+function mitAlpha(f: [number, number, number, number], a: number): [number, number, number, number] {
+  return [f[0], f[1], f[2], a];
+}
+
+function viewerFehler(e: unknown) {
+  $('viewer-status').textContent = `Viewer: ${e instanceof Error ? e.message : String(e)}`;
+}
+
+$('knopf-alle').addEventListener('click', () => {
+  markiereZeilen(undefined);
+  if (viewer) void viewer.isoliere(null).catch(viewerFehler);
+});
+
+/** Zeilen eines Elements hervorheben; vom Viewer aus auch aufklappen und hinscrollen. */
+function markiereZeilen(guid: string | undefined, hinscrollen = false) {
+  const zeilen = [...document.querySelectorAll<HTMLTableRowElement>('#bericht tr[data-guid]')];
+  zeilen.forEach((z) => z.classList.toggle('gewaehlt', !!guid && z.dataset.guid === guid));
+  if (!guid || !hinscrollen) return;
+  const erste = zeilen.find((z) => z.dataset.guid === guid);
+  if (erste) {
+    erste.closest('details')!.open = true;
+    erste.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
 }
 
 function rang(a: Ergebnisart) {
@@ -294,7 +370,7 @@ function karte(a: AnforderungErgebnis): string {
   const zeilen = fehlerhafte
     .slice(0, MAX_ZEILEN)
     .map(
-      (e) => `<tr>
+      (e) => `<tr class="klickbar" data-guid="${esc(e.globalId)}" title="Im Modell zeigen">
         <td>${esc(e.name || '–')}</td>
         <td>${esc(e.typ)}</td>
         <td class="mono">${esc(e.globalId)}</td>
@@ -317,6 +393,7 @@ function karte(a: AnforderungErgebnis): string {
         <span class="karte-name">${esc(a.name)}${a.identifier ? ` <span class="leise mono">${esc(a.identifier)}</span>` : ''}</span>
         <span class="karte-zahl">${zahl}</span>
         <span class="marke-art">${titel}</span>
+        ${a.elemente.length ? `<button type="button" class="knopf-zweit klein" data-isoliere="${esc(a.name)}" title="Nur diese Elemente im Modell zeigen">Im Modell</button>` : ''}
       </summary>
       <div class="karte-inhalt">
         ${a.beschreibung ? `<p>${esc(a.beschreibung)}</p>` : ''}

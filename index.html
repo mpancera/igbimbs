@@ -80,7 +80,20 @@
         </div>
       </div>
 
-      <section id="ergebnis" class="ergebnis" hidden></section>
+      <section id="ergebnis" class="ergebnis" hidden>
+        <div class="bericht-raster">
+          <div id="bericht"></div>
+          <aside class="viewer-spalte" id="viewer-spalte" hidden>
+            <div class="viewer-kopf">
+              <strong>Modell</strong>
+              <span class="legende"><i class="lg-fehler"></i>Mangel <i class="lg-ok"></i>erfüllt</span>
+              <button type="button" class="knopf-zweit klein" id="knopf-alle">Alles zeigen</button>
+            </div>
+            <div id="viewer" class="viewer"></div>
+            <div class="viewer-fuss leise" id="viewer-status">Viewer wird geladen …</div>
+          </aside>
+        </div>
+      </section>
     </main>
 
     <footer class="fuss">
