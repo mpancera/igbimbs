@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IDS-Checker · IG BIM &amp; Brandschutz</title>
+    <meta name="description" content="IFC-Modelle im Browser gegen die Informationsanforderungen der IG BIM &amp; Brandschutz prüfen. Die IDS stammen direkt aus dem Swiss Data Dictionary. Das Modell verlässt Ihren Rechner nicht." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="kopf">
+      <div class="kopf-innen">
+        <a class="marke" href="https://www.bim-bs.ch/" title="Zur Website der IG BIM &amp; Brandschutz">
+          <img src="/logo.svg" alt="IG BIM &amp; Brandschutz" width="132" height="40" />
+        </a>
+        <div class="kopf-titel">
+          <span class="app-name">IDS-Checker</span>
+          <span class="app-unter">Informationsanforderungen im Modell prüfen</span>
+        </div>
+        <nav class="kopf-nav">
+          <a href="https://www.bim-bs.ch/ergebnisse">Ergebnisse</a>
+          <a href="https://data-dictionary.ch/data-template.html?template=brandschutz">Data Template</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="einleitung">
+        <h1>Erfüllt mein Modell die Informationsanforderungen?</h1>
+        <p>
+          Wählen Sie die Informationslieferung, laden Sie Ihr IFC-Modell und sehen Sie sofort,
+          welche Angaben fehlen. Die Anforderungen (IDS) kommen direkt aus dem
+          <a href="https://data-dictionary.ch/">Swiss Data Dictionary</a>.
+          <strong>Ihr Modell wird nicht hochgeladen</strong>: Die Prüfung läuft vollständig in Ihrem Browser.
+        </p>
+      </section>
+
+      <section class="schritte">
+        <div class="schritt" id="schritt-ids">
+          <div class="schritt-kopf"><span class="nr">1</span><h2>Anforderungen wählen</h2></div>
+          <div class="quelle-wahl" role="tablist">
+            <button type="button" class="reiter aktiv" data-quelle="swissdd" role="tab" aria-selected="true">Aus dem SwissDD</button>
+            <button type="button" class="reiter" data-quelle="datei" role="tab" aria-selected="false">Eigene IDS-Datei</button>
+          </div>
+          <div class="quelle" id="quelle-swissdd">
+            <label>Data Template
+              <select id="wahl-template" disabled><option>wird geladen …</option></select>
+            </label>
+            <label>Informationslieferung (DataDrop)
+              <select id="wahl-datadrop" disabled></select>
+            </label>
+          </div>
+          <div class="quelle" id="quelle-datei" hidden>
+            <label class="ablage klein" id="ablage-ids">
+              <input type="file" accept=".ids,.xml" id="datei-ids" />
+              <span>IDS-Datei hierher ziehen oder <u>auswählen</u></span>
+            </label>
+          </div>
+          <div class="ids-info" id="ids-info" hidden></div>
+        </div>
+
+        <div class="schritt" id="schritt-ifc">
+          <div class="schritt-kopf"><span class="nr">2</span><h2>Modell laden</h2></div>
+          <label class="ablage" id="ablage-ifc">
+            <input type="file" accept=".ifc" id="datei-ifc" />
+            <span class="ablage-symbol" aria-hidden="true">⬆</span>
+            <span>IFC-Datei hierher ziehen oder <u>auswählen</u></span>
+            <span class="klein-text">IFC 2x3, IFC 4 und IFC 4.3</span>
+          </label>
+          <div class="ifc-info" id="ifc-info" hidden></div>
+        </div>
+      </section>
+
+      <div class="aktion">
+        <button type="button" id="knopf-pruefen" class="knopf-haupt" disabled>Prüfen</button>
+        <div class="fortschritt" id="fortschritt" hidden>
+          <div class="balken"><div class="balken-fuellung" id="balken"></div></div>
+          <span id="fortschritt-text"></span>
+        </div>
+      </div>
+
+      <section id="ergebnis" class="ergebnis" hidden></section>
+    </main>
+
+    <footer class="fuss">
+      <div class="fuss-innen">
+        <span>© Interessengemeinschaft BIM &amp; Brandschutz</span>
+        <span>Anforderungen: <a href="https://data-dictionary.ch/entwickler">Swiss Data Dictionary</a></span>
+        <span>Prüfung mit <a href="https://github.com/LTplus-AG/ifc-lite">IFClite</a> (MPL-2.0)</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

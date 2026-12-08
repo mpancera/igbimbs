@@ -1,0 +1,24 @@
+{
+  "name": "igbimbs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IG BIM & Brandschutz: IDS-Checker im Browser (Grundstein der späteren App für Brandschutzplanung und QS-Brandschutz), auf Basis von IFClite.",
+  "type": "module",
+  "license": "MPL-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/open-sans": "^5.3.1",
+    "@ifc-lite/ids": "^4.0.10",
+    "@ifc-lite/parser": "^11.4.3",
+    "@xmldom/xmldom": "^0.9.12"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
