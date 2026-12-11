@@ -45,6 +45,7 @@ oder IFC 2x3 werden trotzdem geprüft und erhalten einen Hinweis statt einer Abl
 - `src/swissdd.ts` – Templates und IDS aus dem SwissDD laden
 - `src/pruefung.ts` – Prüfung und Aufbereitung des Berichts (deutsch)
 - `src/pruefung.worker.ts` – Web Worker, setzt den DOMParser von xmldom
+- `src/viewer.ts` – IFClite-Viewer (embed.ifclite.com) im iframe: Modell laden, nach Ergebnis einfärben (rot Mangel, grün erfüllt, Räume halb durchsichtig), Element zeigen, isolieren
 - `src/export.ts` – Mängelliste als CSV (Excel, Semikolon) und Bericht als JSON
 - `public/_headers` – CSP für Cloudflare Pages. bim-bs.ch darf die Seite einbetten.
 - `public/logo.svg` – **Platzhalter**. Durch das Original-Logo der IG ersetzen.
