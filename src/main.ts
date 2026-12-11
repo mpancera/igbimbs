@@ -133,9 +133,18 @@ function zeigeIdsZusammenfassung() {
     ${text('description') ? `<p class="ids-text">${esc(text('description'))}</p>` : ''}
     ${
       zustand.ids.herkunft.startsWith('http')
-        ? `<a class="leise" href="${esc(zustand.ids.herkunft)}" download="${esc(zustand.ids.dateiname)}">IDS herunterladen (${esc(zustand.ids.dateiname)})</a>`
+        ? `<div class="ids-links">
+            <a class="knopf-sekundaer" href="${esc(viewerVerweis(zustand.ids.herkunft))}" target="_blank" rel="noopener">In IFClite prüfen ↗</a>
+            <a class="leise" href="${esc(zustand.ids.herkunft)}" download="${esc(zustand.ids.dateiname)}">IDS herunterladen (${esc(zustand.ids.dateiname)})</a>
+          </div>`
         : ''
     }`);
+}
+
+/** IFClite-Viewer der IG BIM&BS: lädt die IDS aus der Adresse und prüft, sobald ein Modell offen ist. */
+const IFCLITE = 'https://ifclite.bim-bs.ch/';
+function viewerVerweis(idsUrl: string): string {
+  return `${IFCLITE}?ids=${encodeURIComponent(idsUrl)}`;
 }
 
 function zeigeIdsInfo(html: string) {

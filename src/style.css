@@ -178,3 +178,11 @@ tr.gewaehlt td { background: #fde3c8; }
   .viewer-spalte, [data-isoliere] { display: none !important; }
   .bericht-raster { grid-template-columns: 1fr !important; }
 }
+
+.ids-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin-top: 0.6rem; }
+.knopf-sekundaer {
+  display: inline-block; padding: 0.4rem 0.9rem; border: 1px solid var(--orange); border-radius: 3px;
+  color: var(--orange); font-weight: 600; text-decoration: none;
+}
+.knopf-sekundaer:hover, .knopf-sekundaer:focus-visible { background: var(--orange); color: #fff; }
+@media print { .ids-links { display: none; } }
