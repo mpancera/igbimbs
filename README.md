@@ -39,6 +39,42 @@ Knöpfe auf bim-bs.ch („UC1 prüfen“, „eGov prüfen“ …).
 **IFC-Fassung tolerant:** Die SwissDD-IDS sind für IFC 4.3 geschrieben. Modelle in IFC 4
 oder IFC 2x3 werden trotzdem geprüft und erhalten einen Hinweis statt einer Ablehnung.
 
+## Fachmodell Brandschutz (`/brandschutz.html`)
+
+Zweites Werkzeug: Brandabschnitte und Fluchtwege im Architekturmodell anlegen, Räume
+zuordnen, Anforderungen erfassen und als IFC speichern. Grundlage ist die Präsentation
+«Anforderungsmodell Brandschutz» (IG BIM&BS, Roundtable 30.10.2024) und das
+SwissDD-Template `brandschutz`.
+
+1. IFC 4 / IFC 4.3 mit Räumen laden (bleibt im Browser).
+2. Abschnitt anlegen: Art (Brandabschnitt F…, Fluchtweg horizontal FK…, vertikal FT…), Name, Langname.
+3. Räume zuordnen: Klick im Modell oder Haken in der Liste. Ein Raum gehört zu genau einem Abschnitt.
+4. Anforderungen (EI/R) erfassen, als IFC speichern, im IDS-Checker prüfen.
+
+Abbildung im IFC:
+
+| Was | IFC |
+|---|---|
+| Abschnitt | `IfcSpatialZone`, `Name` = F01, `LongName`, `PredefinedType` = `FIRESAFETY` |
+| Räume im Abschnitt | `IfcRelReferencedInSpatialStructure` (Zone → Räume) |
+| Abschnitt im Geschoss | `IfcRelReferencedInSpatialStructure` (Geschoss → Zonen), ohne Räume am Gebäude |
+| Anforderungen | `CHIBB_SpatialZoneCommon` (FireRatingReq, FireRatingLoadBearing), `CHIBB_FireCompartmentRequirements` (FireRatingWalls, FireRatingSlabs, FireRatingOpenings, FireRatingConstruction, EscapeRouteType aus der Art), `Pset_SpaceOccupancyRequirements.OccupancyType` |
+
+Die Merkmale stehen an einer Stelle: `src/fachmodell/merkmale.ts`.
+
+**Verlustfrei:** Die Originaldatei wird nicht neu geschrieben. Neue Objekte kommen vor das
+`ENDSEC;` des DATA-Abschnitts. Liegen schon Brandabschnitte (FIRESAFETY) im Modell, werden
+sie gelesen und beim Speichern samt ihren Beziehungen und Merkmalgruppen ersetzt. Andere
+Zonen bleiben unberührt. IFC 2x3 kennt keine `IfcSpatialZone` und wird abgelehnt.
+
+Ungespeicherte Arbeit hält der Browser als Entwurf (localStorage, pro Dateiname und Grösse).
+
+Rundlauf-Test: `npm run test:fachmodell -- modell.ifc` (lesen, schreiben, erneut lesen, ändern, schreiben, Verweise prüfen).
+
+Noch nicht enthalten (nächste Schritte): Anforderungen auf Wände und Türen an
+Abschnittsgrenzen ableiten (Folie 11), Symbole wie Handfeuerlöscher und Fluchtwegpfeile
+(Folie 13), eigene Geometrie der Zone, Fachmodell als separate Datei.
+
 ## Aufbau
 
 - `index.html`, `src/main.ts` – Oberfläche (ohne Framework)
@@ -46,6 +82,7 @@ oder IFC 2x3 werden trotzdem geprüft und erhalten einen Hinweis statt einer Abl
 - `src/pruefung.ts` – Prüfung und Aufbereitung des Berichts (deutsch)
 - `src/pruefung.worker.ts` – Web Worker, setzt den DOMParser von xmldom
 - `src/viewer.ts` – IFClite-Viewer (embed.ifclite.com) im iframe: Modell laden, nach Ergebnis einfärben (rot Mangel, grün erfüllt, Räume halb durchsichtig), Element zeigen, isolieren
+- `brandschutz.html`, `src/fachmodell/` – Werkzeug Fachmodell Brandschutz (`step.ts` STEP lesen/schreiben, `modell.ts` Abbildung ins IFC, `merkmale.ts` Merkmale und Farben, `main.ts` Oberfläche)
 - `src/export.ts` – Mängelliste als CSV (Excel, Semikolon) und Bericht als JSON
 - `public/_headers` – CSP für Cloudflare Pages. bim-bs.ch darf die Seite einbetten.
 - `public/logo.svg` – **Platzhalter**. Durch das Original-Logo der IG ersetzen.

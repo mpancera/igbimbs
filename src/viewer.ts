@@ -121,6 +121,15 @@ export class ModellViewer {
     await this.anfrage('FIT_TO_VIEW', { ids });
   }
 
+  /** Kamera auf diese Elemente ausrichten, ohne etwas auszublenden. */
+  async rahme(expressIds: number[]) {
+    await this.anfrage('FIT_TO_VIEW', { ids: expressIds.map((x) => this.id(x)) });
+  }
+
+  async auswahlAufheben() {
+    await this.anfrage('CLEAR_SELECTION');
+  }
+
   async zeige(globalId: string) {
     const r = await this.anfrage<{ resolved: number[] }>('SELECT_BY_GUID', { guids: [globalId] });
     if (r?.resolved?.length) await this.anfrage('FIT_TO_VIEW', { ids: r.resolved });

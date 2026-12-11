@@ -1,0 +1,66 @@
+/* Werkzeug «Fachmodell Brandschutz»: breiter als der Checker, drei Spalten. */
+
+body.werkzeug { --breite: 1600px; }
+.kopf-nav a[aria-current='page'] { color: var(--orange); font-weight: 600; }
+
+.fm-main { padding-bottom: 90px; }
+.fm-start { max-width: 760px; }
+.fm-start h1 { font-size: 1.7rem; margin: 10px 0 8px; }
+.ablage.laedt { opacity: 0.6; pointer-events: none; }
+
+.fm-arbeit { display: grid; grid-template-columns: 330px minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.fm-spalte { display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 190px); overflow: auto; position: sticky; top: 12px; }
+.fm-block { border: 1px solid var(--grau); border-radius: var(--radius); padding: 12px 14px; background: #fff; }
+.fm-block-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.fm-block h2 { font-size: 1rem; margin: 0; }
+.fm-block h3 { font-size: 0.9rem; margin: 14px 0 6px; color: var(--schwarz); }
+
+.fm-mitte { border: 1px solid var(--grau); border-radius: var(--radius); overflow: hidden; background: #fff; position: sticky; top: 12px; }
+.fm-viewer { height: calc(100vh - 260px); min-height: 420px; }
+.fm-schalter { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 0.8rem; }
+
+/* Abschnittsliste */
+.fm-abschnitte { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.fm-abschnitte li { display: grid; grid-template-columns: 14px auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius); cursor: pointer; font-size: 0.9rem; }
+.fm-abschnitte li:hover { background: var(--grau-hell); }
+.fm-abschnitte li.aktiv { background: var(--orange-hell); outline: 1px solid var(--orange); }
+.fm-farbe { width: 14px; height: 14px; border-radius: 3px; display: block; }
+.fm-a-name { font-weight: 700; color: var(--schwarz); }
+.fm-a-lang { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-a-ei { font-size: 0.75rem; font-weight: 600; color: var(--rot); }
+
+/* Formular */
+.fm-form input:not([type='checkbox']) { display: block; width: 100%; margin-top: 4px; padding: 7px 9px; font: inherit; font-size: 0.9rem; color: var(--text); border: 1px solid #ccc; border-radius: var(--radius); background: #fff; box-sizing: border-box; }
+.fm-form input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+.fm-zwei { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }
+.fm-merkmal small.mono { display: block; margin-top: 2px; font-size: 0.7rem; }
+.knopf-zweit.gefahr:hover { border-color: var(--rot); color: var(--rot); }
+
+/* Raumliste */
+.fm-anleitung { margin: 0 0 8px; font-size: 0.8rem; }
+#raum-suche { width: 100%; box-sizing: border-box; padding: 6px 9px; font: inherit; font-size: 0.85rem; border: 1px solid #ccc; border-radius: var(--radius); margin-bottom: 8px; }
+.fm-geschoss { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-size: 0.8rem; font-weight: 700; color: var(--schwarz); text-transform: uppercase; letter-spacing: 0.03em; }
+.fm-geschoss .knopf-link { margin-left: auto; }
+.knopf-link { border: 0; background: none; padding: 0; font: inherit; font-size: 0.75rem; color: var(--link); cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.fm-raum { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 6px; margin: 0; padding: 3px 4px; border-radius: 4px; font-size: 0.85rem; color: var(--text); cursor: pointer; }
+.fm-raum:hover { background: var(--grau-hell); }
+.fm-raum.drin { background: var(--orange-hell); }
+.fm-r-name { font-weight: 600; }
+.fm-r-lang { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; }
+.fm-r-abschnitt { font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; color: #fff; background: var(--farbe); }
+
+/* Leiste unten */
+.fm-leiste { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 16px; padding: 10px max(20px, calc((100vw - var(--breite)) / 2 + 20px)); background: #fff; border-top: 1px solid var(--grau); box-shadow: 0 -2px 8px rgb(0 0 0 / 6%); z-index: 5; }
+.fm-leiste-rechts { margin-left: auto; display: flex; gap: 10px; }
+.fm-leiste .knopf-haupt { padding: 9px 24px; }
+
+@media (max-width: 1200px) {
+  .fm-arbeit { grid-template-columns: 300px minmax(0, 1fr); }
+  .fm-rechts { grid-column: 1 / -1; position: static; max-height: none; }
+}
+@media (max-width: 800px) {
+  .fm-arbeit { grid-template-columns: minmax(0, 1fr); }
+  .fm-spalte, .fm-mitte { position: static; max-height: none; }
+  .fm-mitte { order: -1; }
+  .fm-viewer { height: 380px; min-height: 0; }
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fachmodell Brandschutz · IG BIM &amp; Brandschutz</title>
+    <meta name="description" content="Brandabschnitte im IFC-Modell anlegen, Räume zuordnen, Anforderungen erfassen und als IFC speichern. Läuft vollständig im Browser." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/fachmodell/fachmodell.css" />
+  </head>
+  <body class="werkzeug">
+    <header class="kopf">
+      <div class="kopf-innen">
+        <a class="marke" href="https://www.bim-bs.ch/" title="Zur Website der IG BIM &amp; Brandschutz">
+          <img src="/logo.svg" alt="IG BIM &amp; Brandschutz" width="132" height="40" />
+        </a>
+        <div class="kopf-titel">
+          <span class="app-name">Fachmodell Brandschutz</span>
+          <span class="app-unter">Brandabschnitte im Modell anlegen</span>
+        </div>
+        <nav class="kopf-nav">
+          <a href="/">IDS-Checker</a>
+          <a href="/brandschutz.html" aria-current="page">Fachmodell</a>
+          <a href="https://data-dictionary.ch/data-template.html?template=brandschutz">Data Template</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="fm-main">
+      <section class="fm-start" id="start">
+        <h1>Brandabschnitte im IFC-Modell anlegen</h1>
+        <p>
+          Laden Sie ein Architekturmodell mit Räumen. Legen Sie Brandabschnitte und Fluchtwege an, ordnen Sie
+          die Räume per Klick zu und erfassen Sie die Anforderungen. Gespeichert wird als IFC mit
+          <span class="mono">IfcSpatialZone</span> (FIRESAFETY) nach dem Data Template der IG.
+          <strong>Ihr Modell wird nicht hochgeladen.</strong>
+        </p>
+        <label class="ablage" id="ablage-ifc">
+          <input type="file" accept=".ifc" id="datei-ifc" />
+          <span class="ablage-symbol" aria-hidden="true">⬆</span>
+          <span>IFC-Datei hierher ziehen oder <u>auswählen</u></span>
+          <span class="klein-text">IFC 4 und IFC 4.3, mit Räumen (IfcSpace)</span>
+        </label>
+        <div class="hinweis fehler" id="start-fehler" hidden></div>
+      </section>
+
+      <section class="fm-arbeit" id="arbeit" hidden>
+        <aside class="fm-spalte fm-links">
+          <div class="fm-block">
+            <div class="fm-block-kopf">
+              <h2>Abschnitte</h2>
+              <button type="button" class="knopf-zweit klein" id="knopf-neu">+ Neu</button>
+            </div>
+            <ul class="fm-abschnitte" id="liste-abschnitte"></ul>
+            <p class="leise" id="leer-abschnitte">Noch keine Abschnitte. Legen Sie mit «+ Neu» den ersten an.</p>
+          </div>
+          <form class="fm-block fm-form" id="form-abschnitt" hidden autocomplete="off">
+            <div class="fm-block-kopf">
+              <h2 id="form-titel">Abschnitt</h2>
+              <button type="button" class="knopf-zweit klein gefahr" id="knopf-loeschen">Löschen</button>
+            </div>
+            <label>Art
+              <select id="feld-art"></select>
+            </label>
+            <div class="fm-zwei">
+              <label>Name <input id="feld-name" required placeholder="F01" /></label>
+              <label>Langname <input id="feld-langname" placeholder="z. B. Büros Ost" /></label>
+            </div>
+            <label>Beschreibung <input id="feld-beschreibung" /></label>
+            <h3>Anforderungen</h3>
+            <div id="felder-merkmale"></div>
+          </form>
+        </aside>
+
+        <div class="fm-mitte">
+          <div class="viewer-kopf">
+            <strong id="modell-name">Modell</strong>
+            <label class="fm-schalter"><input type="checkbox" id="nur-raeume" checked /> nur Räume</label>
+            <button type="button" class="knopf-zweit klein" id="knopf-alle">Ansicht zurücksetzen</button>
+          </div>
+          <div id="viewer" class="viewer fm-viewer"></div>
+          <div class="viewer-fuss leise" id="viewer-status">Viewer wird geladen …</div>
+        </div>
+
+        <aside class="fm-spalte fm-rechts">
+          <div class="fm-block">
+            <div class="fm-block-kopf">
+              <h2>Räume</h2>
+              <span class="leise" id="raum-zahl"></span>
+            </div>
+            <p class="leise fm-anleitung" id="anleitung">Wählen Sie links einen Abschnitt. Dann ordnen Sie Räume per Klick im Modell oder hier in der Liste zu.</p>
+            <input type="search" id="raum-suche" placeholder="Raum suchen …" />
+            <div id="liste-raeume" class="fm-raeume"></div>
+          </div>
+        </aside>
+      </section>
+
+      <div class="fm-leiste" id="leiste" hidden>
+        <span id="leiste-text" class="leise"></span>
+        <span class="fm-leiste-rechts">
+          <button type="button" class="knopf-zweit" id="knopf-anderes">Anderes Modell</button>
+          <button type="button" class="knopf-haupt" id="knopf-speichern">Als IFC speichern</button>
+        </span>
+      </div>
+    </main>
+
+    <datalist id="vorschlaege-leer"></datalist>
+    <script type="module" src="/src/fachmodell/main.ts"></script>
+  </body>
+</html>
