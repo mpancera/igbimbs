@@ -142,7 +142,7 @@ function zeigeIdsZusammenfassung() {
 }
 
 /** IFClite-Viewer der IG BIM&BS: lädt die IDS aus der Adresse und prüft, sobald ein Modell offen ist. */
-const IFCLITE = 'https://ifclite.bim-bs.ch/';
+const IFCLITE = 'https://ifc.bim-bs.ch/';
 function viewerVerweis(idsUrl: string): string {
   return `${IFCLITE}?ids=${encodeURIComponent(idsUrl)}`;
 }
